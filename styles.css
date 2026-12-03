@@ -269,6 +269,7 @@ h1 { margin-bottom: 7px; font: 800 clamp(24px, 2.45vw, 32px)/1.2 var(--display);
 .field-label input::placeholder, .field-label textarea::placeholder { color: #b1afba; }
 .field-label textarea { resize: vertical; line-height: 1.5; }
 .optional { display: inline; color: #aaa8b2; font-weight: 400; }
+.field-hint { margin: -7px 0 0; color: #a09eaa; font-size: 9px; line-height: 1.5; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .color-field { margin: 0; padding: 0; border: 0; }
 .color-field legend { margin-bottom: 8px; }

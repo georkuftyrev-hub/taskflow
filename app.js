@@ -1,6 +1,7 @@
 "use strict";
 
 const STORAGE_KEY = "taskflow-data-v1";
+const DEFAULT_NICKNAME = "Александр";
 const PROJECT_COLORS = ["violet", "peach", "mint", "blue", "yellow"];
 const PRIORITIES = {
   high: { label: "Высокий", className: "priority-high", order: 0 },
@@ -28,6 +29,11 @@ const formatDate = (value) => {
   if (value === shiftDate(1)) return "Завтра";
   return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" }).format(date).replace(".", "");
 };
+const normalizeNickname = (value) => String(value ?? "").normalize("NFC").trim();
+const isValidNickname = (value) => {
+  const nickname = normalizeNickname(value);
+  return nickname.length >= 2 && nickname.length <= 24 && /^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(nickname);
+};
 
 function seedData() {
   const projects = [
@@ -41,7 +47,7 @@ function seedData() {
     { id: uid(), title: "Подумать над темой следующего проекта", notes: "", projectId: projects[2].id, dueDate: shiftDate(1), priority: "medium", completed: false, createdAt: Date.now() - 1800000 },
     { id: uid(), title: "Составить план на неделю", notes: "Оставить место для отдыха.", projectId: projects[0].id, dueDate: shiftDate(-1), priority: "medium", completed: true, completedAt: Date.now() - 86400000, createdAt: Date.now() - 86400000 }
   ];
-  return { projects, tasks };
+  return { projects, tasks, nickname: DEFAULT_NICKNAME };
 }
 
 function loadData() {
@@ -52,9 +58,10 @@ function loadData() {
     if (!data || !Array.isArray(data.projects) || !Array.isArray(data.tasks)) throw new Error("Invalid saved data");
     data.projects = data.projects.filter((project) => project && typeof project.id === "string" && typeof project.name === "string");
     data.tasks = data.tasks.filter((task) => task && typeof task.id === "string" && typeof task.title === "string");
+    data.nickname = isValidNickname(data.nickname) ? normalizeNickname(data.nickname) : DEFAULT_NICKNAME;
     return { data, corrupted: false };
   } catch {
-    return { data: { projects: [], tasks: [] }, corrupted: true };
+    return { data: { projects: [], tasks: [], nickname: DEFAULT_NICKNAME }, corrupted: true };
   }
 }
 
@@ -71,6 +78,7 @@ const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selec
 const modalBackdrop = $("#modal-backdrop");
 const taskForm = $("#task-form");
 const projectForm = $("#project-form");
+const profileForm = $("#profile-form");
 
 function persist() {
   try {
@@ -214,20 +222,36 @@ function renderProjects() {
 }
 
 function render() {
+  renderUser();
   renderSidebar();
   renderDashboard();
   renderTasks();
   renderProjects();
 }
 
+function renderUser() {
+  const nickname = isValidNickname(data.nickname) ? normalizeNickname(data.nickname) : DEFAULT_NICKNAME;
+  const initial = Array.from(nickname)[0]?.toLocaleUpperCase("ru") || "А";
+  $("#greeting-name").textContent = nickname;
+  $("#profile-name").textContent = nickname;
+  $("#profile-avatar").textContent = initial;
+  $("#header-avatar").textContent = initial;
+}
+
 function openModal(type, item = null) {
+  const isProfile = type === "profile";
   const isProject = type === "project";
-  $("#modal-eyebrow").textContent = isProject ? "НОВЫЙ ШАГ К ЦЕЛИ" : "МАЛЕНЬКИЙ ШАГ";
-  $("#modal-title").textContent = item ? (isProject ? "Редактировать проект" : "Редактировать задачу") : (isProject ? "Новый проект" : "Новая задача");
-  $("#modal-subtitle").textContent = isProject ? "Дай своей идее имя и место для роста." : "Запиши то, что важно, а остальное мы разложим по полочкам.";
-  taskForm.hidden = isProject;
+  $("#modal-eyebrow").textContent = isProfile ? "ТВОЙ ПРОФИЛЬ" : isProject ? "НОВЫЙ ШАГ К ЦЕЛИ" : "МАЛЕНЬКИЙ ШАГ";
+  $("#modal-title").textContent = isProfile ? "Изменить никнейм" : item ? (isProject ? "Редактировать проект" : "Редактировать задачу") : (isProject ? "Новый проект" : "Новая задача");
+  $("#modal-subtitle").textContent = isProfile ? "Выбери, как к тебе обращаться в Taskflow." : isProject ? "Дай своей идее имя и место для роста." : "Запиши то, что важно, а остальное мы разложим по полочкам.";
+  taskForm.hidden = isProfile || isProject;
   projectForm.hidden = !isProject;
-  if (isProject) {
+  profileForm.hidden = !isProfile;
+  if (isProfile) {
+    profileForm.reset();
+    profileForm.elements.nickname.value = data.nickname || DEFAULT_NICKNAME;
+    profileForm.elements.nickname.setCustomValidity("");
+  } else if (isProject) {
     projectForm.reset();
     projectForm.elements.id.value = item?.id || "";
     projectForm.elements.name.value = item?.name || "";
@@ -246,11 +270,15 @@ function openModal(type, item = null) {
     taskForm.elements.priority.value = item?.priority || "medium";
     $("#task-submit").innerHTML = `${item ? "Сохранить изменения" : "Добавить задачу"} <span aria-hidden="true">→</span>`;
   }
-  $("#task-project-select").innerHTML = `<option value="">Без проекта</option>${data.projects.map((project) => `<option value="${escapeHtml(project.id)}">${escapeHtml(project.name)}</option>`).join("")}`;
-  if (!isProject) taskForm.elements.projectId.value = item?.projectId || "";
+  if (!isProfile) {
+    $("#task-project-select").innerHTML = `<option value="">Без проекта</option>${data.projects.map((project) => `<option value="${escapeHtml(project.id)}">${escapeHtml(project.name)}</option>`).join("")}`;
+    if (!isProject) taskForm.elements.projectId.value = item?.projectId || "";
+  }
   modalBackdrop.hidden = false;
   document.body.style.overflow = "hidden";
-  window.setTimeout(() => $(isProject ? 'input[name="name"]' : 'input[name="title"]', isProject ? projectForm : taskForm).focus(), 0);
+  const focusForm = isProfile ? profileForm : isProject ? projectForm : taskForm;
+  const focusSelector = isProfile ? "#nickname-input" : isProject ? 'input[name="name"]' : 'input[name="title"]';
+  window.setTimeout(() => $(focusSelector, focusForm).focus(), 0);
 }
 
 function closeModal() {
@@ -287,6 +315,7 @@ function handleAction(button) {
   const project = projectId ? getProject(projectId) : null;
   if (action === "new-task") openModal("task");
   else if (action === "new-project") openModal("project");
+  else if (action === "edit-profile") openModal("profile");
   else if (action === "toggle-task" && task) {
     task.completed = !task.completed;
     task.completedAt = task.completed ? Date.now() : null;
@@ -348,6 +377,19 @@ projectForm.addEventListener("submit", (event) => {
   showToast(existing ? "Проект обновлён." : "Проект создан.");
 });
 
+profileForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = profileForm.elements.nickname;
+  const nickname = normalizeNickname(input.value);
+  input.setCustomValidity(isValidNickname(nickname) ? "" : "Используй 2–24 символа: буквы, цифры, пробел, точку, дефис или подчёркивание.");
+  if (!profileForm.reportValidity()) return;
+  data.nickname = nickname;
+  persist();
+  closeModal();
+  render();
+  showToast("Никнейм обновлён.");
+});
+
 document.addEventListener("click", (event) => {
   const actionButton = event.target.closest("[data-action]");
   if (actionButton) { handleAction(actionButton); return; }
@@ -380,6 +422,8 @@ $("#mobile-menu").addEventListener("click", () => $("#sidebar").classList.toggle
 $("#modal-close").addEventListener("click", closeModal);
 $("#modal-cancel").addEventListener("click", closeModal);
 $("#project-cancel").addEventListener("click", closeModal);
+$("#profile-cancel").addEventListener("click", closeModal);
+$("#nickname-input").addEventListener("input", (event) => event.currentTarget.setCustomValidity(""));
 modalBackdrop.addEventListener("click", (event) => { if (event.target === modalBackdrop) closeModal(); });
 $("#quick-add-project").addEventListener("click", () => openModal("project"));
 $("#panel-add-project").addEventListener("click", () => openModal("project"));
