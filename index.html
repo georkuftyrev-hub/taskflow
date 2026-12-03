@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f1">
+  <meta name="description" content="Taskflow — спокойное и красивое место для ваших задач и проектов.">
+  <title>Taskflow — пространство для важных дел</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-view="dashboard" aria-label="Taskflow — главная">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>taskflow<span class="brand-period">.</span></span>
+      </a>
+
+      <button class="workspace-switch" type="button" aria-label="Рабочее пространство">
+        <span class="workspace-avatar">А</span>
+        <span class="workspace-copy"><strong>Моё пространство</strong><small>Личный план</small></span>
+        <span class="chevron" aria-hidden="true">⌄</span>
+      </button>
+
+      <span class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</span>
+      <nav class="primary-nav" aria-label="Основная навигация">
+        <button class="nav-link active" type="button" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">⌂</span><span>Главная</span>
+        </button>
+        <button class="nav-link" type="button" data-view="tasks">
+          <span class="nav-icon check-icon" aria-hidden="true">✓</span><span>Все задачи</span><span class="nav-count" id="sidebar-task-count">0</span>
+        </button>
+        <button class="nav-link" type="button" data-view="projects">
+          <span class="nav-icon" aria-hidden="true">▦</span><span>Проекты</span>
+        </button>
+      </nav>
+
+      <div class="project-nav-heading">
+        <span class="nav-caption">МОИ ПРОЕКТЫ</span>
+        <button class="icon-button tiny" type="button" id="quick-add-project" aria-label="Добавить проект" title="Добавить проект">+</button>
+      </div>
+      <nav class="project-nav" id="project-nav" aria-label="Фильтр по проектам"></nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="note-sparkle" aria-hidden="true">✳</span>
+          <strong>Маленькие шаги — большие результаты.</strong>
+          <span>Ты справляешься. Продолжай в своём темпе.</span>
+        </div>
+        <div class="profile">
+          <span class="profile-avatar">А</span>
+          <span class="profile-copy"><strong>Александр</strong><small>Личный аккаунт</small></span>
+          <button class="icon-button tiny" type="button" aria-label="Настройки аккаунта" title="Настройки">···</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="mobile-menu" type="button" aria-label="Открыть меню">☰</button>
+        <div class="breadcrumbs"><span>Моё пространство</span><span class="breadcrumb-separator">/</span><strong id="breadcrumb-current">Главная</strong></div>
+        <div class="topbar-actions">
+          <label class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="global-search" type="search" placeholder="Поиск задач..." aria-label="Поиск задач">
+            <kbd>⌘ K</kbd>
+          </label>
+          <span class="topbar-date" id="topbar-date"></span>
+          <button class="avatar-button" type="button" aria-label="Профиль">А</button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="view active" id="dashboard-view" aria-labelledby="welcome-title">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow" id="today-label"></p>
+              <h1 id="welcome-title">Доброе утро, Александр <span class="wave" aria-hidden="true">✳</span></h1>
+              <p class="welcome-subtitle">Большие планы начинаются с одного маленького шага.</p>
+            </div>
+            <button class="button button-primary" type="button" data-action="new-task"><span aria-hidden="true">＋</span> Новая задача</button>
+          </div>
+
+          <section class="hero-card" aria-label="Обзор продуктивности">
+            <div class="hero-copy">
+              <span class="hero-kicker"><span class="live-dot"></span> ТВОЙ ФОКУС НА СЕГОДНЯ</span>
+              <h2>Пусть важное<br>случается <em>вовремя.</em></h2>
+              <p>Порядок в задачах — больше пространства для идей. Ты уже на правильном пути.</p>
+              <button class="hero-link" type="button" data-view="tasks">Посмотреть задачи <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+              <span class="hero-sun"></span>
+              <span class="hero-check"><span>✓</span></span>
+              <span class="hero-star star-one">✳</span><span class="hero-star star-two">✦</span>
+              <span class="hero-label">один шаг<br>за раз</span>
+            </div>
+            <span class="hero-grain" aria-hidden="true"></span>
+          </section>
+
+          <section class="stats-grid" aria-label="Статистика задач">
+            <article class="stat-card">
+              <span class="stat-icon stat-violet" aria-hidden="true">◷</span>
+              <span class="stat-label">Задач на сегодня</span>
+              <strong class="stat-value" id="today-count">0</strong>
+              <span class="stat-hint" id="today-hint">Всё под контролем</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon stat-peach" aria-hidden="true">✓</span>
+              <span class="stat-label">Выполнено за неделю</span>
+              <strong class="stat-value" id="week-count">0</strong>
+              <span class="stat-hint">Каждый шаг имеет значение</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon stat-mint" aria-hidden="true">▦</span>
+              <span class="stat-label">Активные проекты</span>
+              <strong class="stat-value" id="active-project-count">0</strong>
+              <span class="stat-hint">Идеи превращаются в планы</span>
+            </article>
+            <article class="stat-card progress-stat">
+              <span class="stat-icon stat-sky" aria-hidden="true">↗</span>
+              <span class="stat-label">Прогресс на сегодня</span>
+              <strong class="stat-value"><span id="progress-value">0</span><small>%</small></strong>
+              <div class="progress-track"><span id="progress-bar"></span></div>
+            </article>
+          </section>
+
+          <div class="dashboard-columns">
+            <section class="panel today-panel">
+              <div class="section-heading">
+                <div><h2>Задачи на сегодня <span class="heading-dot"></span></h2><p>Один за другим — и всё получится.</p></div>
+                <button class="text-link" type="button" data-view="tasks">Все задачи <span aria-hidden="true">→</span></button>
+              </div>
+              <div class="task-list" id="today-task-list"></div>
+              <button class="add-inline" type="button" data-action="new-task"><span>＋</span> Добавить задачу на сегодня</button>
+            </section>
+
+            <aside class="panel projects-panel">
+              <div class="section-heading compact-heading">
+                <div><h2>Мои проекты</h2><p>Большое складывается из частей.</p></div>
+                <button class="icon-button" type="button" id="panel-add-project" aria-label="Добавить проект" title="Добавить проект">＋</button>
+              </div>
+              <div class="project-list" id="dashboard-project-list"></div>
+              <button class="text-link all-projects-link" type="button" data-view="projects">Все проекты <span aria-hidden="true">→</span></button>
+            </aside>
+          </div>
+          <footer class="page-footer"><span>Сделано с заботой о твоём фокусе</span><span class="footer-flower">✳</span></footer>
+        </section>
+
+        <section class="view" id="tasks-view" aria-labelledby="tasks-title">
+          <div class="page-heading">
+            <div><p class="eyebrow">ТВОИ ПЛАНЫ</p><h1 id="tasks-title">Все задачи</h1><p class="welcome-subtitle">Каждая выполненная задача — повод собой гордиться.</p></div>
+            <button class="button button-primary" type="button" data-action="new-task"><span aria-hidden="true">＋</span> Новая задача</button>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-tabs" role="group" aria-label="Фильтр по статусу">
+              <button class="filter-tab active" type="button" data-status="all">Все <span id="all-task-count">0</span></button>
+              <button class="filter-tab" type="button" data-status="active">К выполнению</button>
+              <button class="filter-tab" type="button" data-status="completed">Выполнено</button>
+            </div>
+            <label class="select-wrap"><span class="sr-only">Сортировка задач</span><select id="sort-select"><option value="date">Сначала ближайшие</option><option value="priority">По приоритету</option><option value="created">Сначала новые</option></select></label>
+          </div>
+          <div class="task-page-list" id="all-task-list"></div>
+          <footer class="page-footer"><span>Сделано с заботой о твоём фокусе</span><span class="footer-flower">✳</span></footer>
+        </section>
+
+        <section class="view" id="projects-view" aria-labelledby="projects-title">
+          <div class="page-heading">
+            <div><p class="eyebrow">ИДЕИ И ЦЕЛИ</p><h1 id="projects-title">Мои проекты</h1><p class="welcome-subtitle">Собирай важные дела в одном месте.</p></div>
+            <button class="button button-primary" type="button" data-action="new-project"><span aria-hidden="true">＋</span> Новый проект</button>
+          </div>
+          <div class="projects-grid" id="all-projects-list"></div>
+          <footer class="page-footer"><span>Сделано с заботой о твоём фокусе</span><span class="footer-flower">✳</span></footer>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close icon-button" type="button" id="modal-close" aria-label="Закрыть">×</button>
+      <p class="eyebrow modal-eyebrow" id="modal-eyebrow">МАЛЕНЬКИЙ ШАГ</p>
+      <h2 id="modal-title">Новая задача</h2>
+      <p class="modal-subtitle" id="modal-subtitle">Запиши то, что важно, а остальное мы разложим по полочкам.</p>
+      <form id="task-form" class="modal-form">
+        <input type="hidden" name="id">
+        <label class="field-label">Название задачи<input name="title" type="text" maxlength="100" placeholder="Например, подготовить презентацию" required autofocus></label>
+        <label class="field-label">Заметка <span class="optional">(необязательно)</span><textarea name="notes" rows="3" maxlength="500" placeholder="Добавь детали, чтобы ничего не забыть"></textarea></label>
+        <div class="form-row">
+          <label class="field-label">Проект<select name="projectId" id="task-project-select"><option value="">Без проекта</option></select></label>
+          <label class="field-label">Срок<input name="dueDate" type="date" required></label>
+        </div>
+        <label class="field-label">Приоритет<select name="priority"><option value="medium">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select></label>
+        <div class="modal-actions"><button class="button button-quiet" type="button" id="modal-cancel">Отмена</button><button class="button button-primary" type="submit" id="task-submit">Добавить задачу <span aria-hidden="true">→</span></button></div>
+      </form>
+      <form id="project-form" class="modal-form" hidden>
+        <input type="hidden" name="id">
+        <label class="field-label">Название проекта<input name="name" type="text" maxlength="60" placeholder="Например, Новый сайт" required></label>
+        <label class="field-label">Короткое описание <span class="optional">(необязательно)</span><textarea name="description" rows="3" maxlength="240" placeholder="Чего хочется достичь?"></textarea></label>
+        <fieldset class="color-field">
+          <legend class="field-label">Цвет проекта</legend>
+          <div class="color-options">
+            <label><input type="radio" name="color" value="violet" checked><span class="color-swatch swatch-violet" aria-label="Фиолетовый"></span></label>
+            <label><input type="radio" name="color" value="peach"><span class="color-swatch swatch-peach" aria-label="Персиковый"></span></label>
+            <label><input type="radio" name="color" value="mint"><span class="color-swatch swatch-mint" aria-label="Мятный"></span></label>
+            <label><input type="radio" name="color" value="blue"><span class="color-swatch swatch-blue" aria-label="Голубой"></span></label>
+            <label><input type="radio" name="color" value="yellow"><span class="color-swatch swatch-yellow" aria-label="Жёлтый"></span></label>
+          </div>
+        </fieldset>
+        <div class="modal-actions"><button class="button button-quiet" type="button" id="project-cancel">Отмена</button><button class="button button-primary" type="submit" id="project-submit">Создать проект <span aria-hidden="true">→</span></button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
