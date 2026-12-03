@@ -47,7 +47,7 @@ function seedData() {
     { id: uid(), title: "Подумать над темой следующего проекта", notes: "", projectId: projects[2].id, dueDate: shiftDate(1), priority: "medium", completed: false, createdAt: Date.now() - 1800000 },
     { id: uid(), title: "Составить план на неделю", notes: "Оставить место для отдыха.", projectId: projects[0].id, dueDate: shiftDate(-1), priority: "medium", completed: true, completedAt: Date.now() - 86400000, createdAt: Date.now() - 86400000 }
   ];
-  return { projects, tasks, nickname: DEFAULT_NICKNAME };
+  return { projects, tasks, nickname: DEFAULT_NICKNAME, theme: "light" };
 }
 
 function loadData() {
@@ -59,9 +59,10 @@ function loadData() {
     data.projects = data.projects.filter((project) => project && typeof project.id === "string" && typeof project.name === "string");
     data.tasks = data.tasks.filter((task) => task && typeof task.id === "string" && typeof task.title === "string");
     data.nickname = isValidNickname(data.nickname) ? normalizeNickname(data.nickname) : DEFAULT_NICKNAME;
+    data.theme = data.theme === "dark" ? "dark" : "light";
     return { data, corrupted: false };
   } catch {
-    return { data: { projects: [], tasks: [], nickname: DEFAULT_NICKNAME }, corrupted: true };
+    return { data: { projects: [], tasks: [], nickname: DEFAULT_NICKNAME, theme: "light" }, corrupted: true };
   }
 }
 
@@ -222,11 +223,23 @@ function renderProjects() {
 }
 
 function render() {
+  applyTheme(data.theme);
   renderUser();
   renderSidebar();
   renderDashboard();
   renderTasks();
   renderProjects();
+}
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  const label = isDark ? "Включить светлую тему" : "Включить тёмную тему";
+  $("#theme-toggle").setAttribute("aria-label", label);
+  $("#theme-toggle").title = label;
+  $("#theme-icon").textContent = isDark ? "☀" : "☾";
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.setAttribute("content", isDark ? "#1b1a25" : "#f5f4f1");
 }
 
 function renderUser() {
@@ -424,6 +437,11 @@ $("#modal-cancel").addEventListener("click", closeModal);
 $("#project-cancel").addEventListener("click", closeModal);
 $("#profile-cancel").addEventListener("click", closeModal);
 $("#nickname-input").addEventListener("input", (event) => event.currentTarget.setCustomValidity(""));
+$("#theme-toggle").addEventListener("click", () => {
+  data.theme = data.theme === "dark" ? "light" : "dark";
+  applyTheme(data.theme);
+  persist();
+});
 modalBackdrop.addEventListener("click", (event) => { if (event.target === modalBackdrop) closeModal(); });
 $("#quick-add-project").addEventListener("click", () => openModal("project"));
 $("#panel-add-project").addEventListener("click", () => openModal("project"));
